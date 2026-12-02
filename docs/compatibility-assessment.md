@@ -17,14 +17,14 @@ Keep three results separate: **host expansion eligibility**, **target semantic c
 5. Discharge allocation, stack, synchronization, ISR-context and target-layout obligations for the declared domain. Values from hardware/FFI need enforced bounds; host assumptions cannot substitute for target facts.
 6. Produce a traceable decision and evidence links. If any required fact is unresolved, do not emit a usable firmware artifact. A future runtime check is allowed only when explicitly included in the profile, fault behavior and resource budget; it cannot hide an unsupported operation.
 
-Results are `admitted`, `rejected` or `unresolved`. Only `admitted` allows code emission in a future compiler. `rejected` identifies a demonstrated contract incompatibility; `unresolved` identifies missing analysis or evidence. Both block emission. During the present framework phase every device-admission claim is unverified regardless of the case's intended future result.
+Results are `admitted`, `rejected` or `unresolved`. Only `admitted` allows code emission in a future compiler. `rejected` identifies a demonstrated contract incompatibility; `unresolved` identifies missing analysis or evidence. Both block emission. Until corresponding device evidence exists every device-admission claim is unverified regardless of the case's intended future result.
 
 ## Planned case matrix
 
 | ID | Input distinction | Future observation / oracle | Present status |
 | --- | --- | --- | --- |
 | CAP-001 | `racket/base` pure bounded arithmetic | Exact results match desktop Racket; range/ingress proof and resource evidence required | Unrun |
-| CAP-002 | Same language, arithmetic exceeds proved range | Faithful implementation or reject; no implicit C overflow | Unrun |
+| CAP-002 | Same language, arithmetic exceeds proved range | Faithful implementation or reject; no implicit machine overflow | Unrun |
 | CAP-003 | Base module reaches allocation, continuations or host I/O outside the profile | Reject with binding/effect and dependency path | Unrun |
 | CAP-004 | Base plus an imported macro, including candidate `racket/match` use | Check the actual expansion, initialization and effects; neither automatic admission nor blanket library rejection | Unrun |
 | CAP-005 | Renamed primitive versus same-spelled lexical binding | Official binding identity distinguishes them; compare behavior with desktop Racket | Unrun |
@@ -32,7 +32,7 @@ Results are `admitted`, `rejected` or `unresolved`. Only `admitted` allows code 
 | CAP-007 | Imported/transitive phase-0 initializer performs an unsupported effect | Do not erase the effect merely because an export is unused; reject or establish a semantic proof for elimination | Unrun |
 | CAP-008 | Macro creates a rejected target operation | Diagnostic retains source/macro origin and dependency route | Unrun |
 | CAP-009 | Unresolved indirect callee or foreign callback | Unknown effects/resources block admission; an annotation alone is insufficient proof | Unrun |
-| CAP-010 | Tail-recursive or mutually recursive cycle | Bounded-stack lowering must preserve tail semantics; C optimization is not evidence | Unrun |
+| CAP-010 | Tail-recursive or mutually recursive cycle | Bounded-stack lowering must preserve tail semantics; LLVM optimization alone is not evidence | Unrun |
 | CAP-011 | Zero/empty list, multiple values and effectful argument order | Compare observable results/arity/ordering with Racket; only `#f` is false | Unrun |
 | CAP-012 | Host fixnum/FPU properties differ from target | Reject or lower against explicit target facts; no host-dependent folding | Unrun |
 | CAP-013 | Same code has different ISR/task entry contexts | Recompute transitive context, blocking, allocation and synchronization obligations | Unrun |
@@ -46,4 +46,4 @@ Official APIs to evaluate include `expand`, `identifier-binding` and `module-com
 
 References: official [syntax/binding model](https://docs.racket-lang.org/reference/syntax-model.html), [identifier bindings](https://docs.racket-lang.org/reference/stxcmp.html), [module imports](https://docs.racket-lang.org/reference/Module_Names_and_Loading.html), and [base versus combined library](https://docs.racket-lang.org/reference/index.html). These define host behavior, not an MCU backend.
 
-Issue [#6](https://github.com/turlamai/kiln/issues/6) owns future expansion/reuse investigations; [#7](https://github.com/turlamai/kiln/issues/7) owns the combined profile/IR/ABI review. The current authorization prepares their framework only. No experiment, complete call graph, compatibility classifier or rejection diagnostic has been implemented.
+Issue [#6](https://github.com/turlamai/kiln/issues/6) owns future expansion/reuse investigations; [#7](https://github.com/turlamai/kiln/issues/7) owns the combined profile/IR/ABI review. The current authorization permits executable feasibility tests retained as permanent regressions. No experiment, complete call graph, compatibility classifier or rejection diagnostic has been implemented.

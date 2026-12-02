@@ -46,6 +46,6 @@ Output scans examine the actual distributable/diagnostic bundle and every output
 
 - **Present foundation claim:** documentation checks ran on an identified host/source SHA, with command results and CI manual artifacts. Scope is host-only; compiler/board claims remain unrun. The existing CI run is not automatically a conforming record until mapped to the reviewed schema.
 - **Planned phase probe:** CAP-006 with expected host helper execution and a separately observed target dependency graph. Status is unrun today, not pass because the experiment was described.
-- **Planned device rejection:** CAP-003 must observe the source diagnostic and absence of usable C/ELF outputs. A process exit code alone is insufficient.
+- **Planned device rejection:** CAP-003 must observe the source diagnostic and absence of usable LLVM/native object/ELF outputs. A process exit code alone is insufficient.
 
 Issue [#7](https://github.com/turlamai/kiln/issues/7) must review real and deliberately invalid record examples, choose the encoding and validate completeness/rejection behavior before this contract is called executable. Hardware/release records require the later gates in the roadmap.

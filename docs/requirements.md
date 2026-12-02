@@ -32,4 +32,4 @@ The owner-approved evaluation scenario, proposed quantitative budgets, two-board
 
 ## Exclusions
 
-No whole-Racket runtime port, new source dialect, parallel package manager, GUI, VM, direct machine-code backend, multi-RTOS matrix, certified toolchain or cloud service in the first implementation phase. No functional-safety claim follows from using C or passing CI. Industry qualification is a separate, product-specific program.
+No whole-Racket runtime port, new source dialect, parallel package manager, GUI, VM, custom machine-code generator, multi-RTOS matrix, certified toolchain or cloud service in the first implementation phase. No functional-safety claim follows from using native AOT or passing CI. Industry qualification is a separate, product-specific program.

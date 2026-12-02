@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Supersede the native-C backend direction with LLVM native AOT, verified semantic/resource IR, a modular runtime and C ABI integration. Authorize permanent M1 feasibility regression tests; no compiler or hardware implementation is claimed.
+
 - Confirm `racket/base` as the default source entry with ordinary imports; determine compatibility by actual semantics and resource constraints without pursuing full base or full `racket` coverage.
 - Advance M1 through a reference-product brief, two-board comparison, compatibility assessment procedure and proposed evidence contract. No experiments, compiler or runtime are implemented by this framework slice.
 - Establish the architecture foundation: Racket ecosystem contract, verified native-C pipeline direction, runtime/hardware boundaries, requirements, risk register and stage-gated roadmap.
