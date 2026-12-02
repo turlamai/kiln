@@ -2,9 +2,9 @@
 
 ## Current bounded outcome
 
-M0 is complete with [foundation evidence](https://github.com/turlamai/kiln/issues/4). M1 is establishing the framework and contracts only, following the owner's 2026-11-16 direction to defer implementation. No compiler, runtime, hardware support or production-readiness claim is authorized by a green documentation check. GitHub Issues and milestones own task state; the [roadmap](roadmap.md) owns phase exits.
+M0 is complete with [foundation evidence](https://github.com/turlamai/kiln/issues/4). M1 is establishing and testing feasibility under the owner-approved LLVM native AOT direction of 2026-12-02. No compiler, runtime, hardware support or production-readiness claim is authorized by a green documentation check. GitHub Issues and milestones own task state; the [roadmap](roadmap.md) owns phase exits.
 
-This slice starts at `cdf044f77b939c5e93ca9dc0b33239e4bd0b952f`, branch `m1/compatibility-boundaries`. Policy revision actually reread: `b4e3d9fec4c20c152738c736b9b19de1b7b91efa`; reference snapshots are in [survey](repository-survey.md). The PR and issues #5/#6/#7 record validation and remaining work.
+Architecture migration starts at `4bf4c7b02b924ebd53aa7ea5f79005a23bc4ee54`, branch `architecture/llvm-native-aot`. Policy revision actually reread: `3b5249e27bba9d021c9ede189e89351b35cd186f`. [ADR 0005](adr/0005-llvm-native-aot.md) is the effective backend decision; #5–#8 own remaining evidence.
 
 Accepted policy: default `racket/base` plus ordinary `require`; judge actual semantics/effects/resources, with neither full base nor full `racket` coverage as a goal. The host retains full Racket tooling. Accepted reference scenario: low-voltage ADC/PWM/CAN evaluation node with fault/reset recovery; no motor control or hazardous load. Budgets, exact board selection, toolchain/SDK pins and ABI layouts remain proposed.
 
@@ -12,9 +12,9 @@ Canonical additions: [reference-product brief](reference-product.md), [compatibi
 
 ## Next bounded slice
 
-Continue framework review in [#5](https://github.com/turlamai/kiln/issues/5): review the proposed budgets, establish exact board possession/revision and pin/peripheral constraints, and complete the target/toolchain/license decision dossier without claiming measurements. F446RE and F767ZI are comparison candidates; the provisional F446RE preference is not board selection.
+Continue target review in [#5](https://github.com/turlamai/kiln/issues/5): review the proposed budgets, establish exact board possession/revision and pin/peripheral constraints, and complete the target/toolchain/license decision dossier without claiming measurements. F446RE and F767ZI are comparison candidates; the provisional F446RE preference is not board selection.
 
-Use [#6](https://github.com/turlamai/kiln/issues/6) and [#7](https://github.com/turlamai/kiln/issues/7) to review the planned host/target phase cases, missing graph/provenance obligations and evidence field rules. The next framework work can specify manifest/FFI and fault contracts in their existing canonical owners. Implementation or executable experiments wait until the owner advances that scope; the existing docs/checker/package gates continue to validate documentation only. No hardware purchase, release or measurement is implied.
+Use [#6](https://github.com/turlamai/kiln/issues/6) and [#7](https://github.com/turlamai/kiln/issues/7) to review the planned host/target phase cases, missing graph/provenance obligations and evidence field rules. Execute official expansion/phase cases and Nanopass fit review in #6; in #7 exercise semantic/resource verifiers and pinned LLVM lowering with independent positive and rejection oracles. Retain regression tests. Manifest/FFI and fault contracts stay in their canonical owners. The existing documentation gates do not establish compiler correctness. No hardware purchase, release or measurement is implied.
 
 At the start, inspect git status and worktrees, update a clean branch with `git pull --rebase`, re-read AGENTS, current policies and the assigned issue. Record starting SHA, policy SHA, exact scope and active-writer declaration in the issue. Use an isolated worktree for simultaneous same-machine sessions. Preserve others' work. Finish with focused evidence, updated canonical contracts, commit/push and a single next handoff; watch affected CI until green.
 
