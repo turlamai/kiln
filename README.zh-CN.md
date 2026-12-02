@@ -8,11 +8,11 @@
 
 ## 技术方向
 
-开发机使用普通 `#lang racket/base` 模块、Racket 官方 expander、包系统、RackUnit 和 Scribble。通过明确的运行时能力 profile、可验证的中间表示生成 C，再交给固定版本的交叉工具链。设备端仅保留小型 C runtime 和硬件适配层。不支持的语义必须报错；整数溢出、求值顺序和尾调用不能悄悄变成 C 语义。
+开发机使用普通 `#lang racket/base` 模块、Racket 官方 expander、包系统、RackUnit 和 Scribble。通过明确的运行时能力 profile、可验证的语义及资源 IR，生成 LLVM IR，并使用固定版本 LLVM/LLD 生成原生目标文件和 ELF。评估 Nanopass 作为编译 Pass 框架。设备端采用按能力裁剪的模块化 runtime 和硬件适配层，通过 C ABI 互操作。不支持的语义必须报错；整数溢出、求值顺序和尾调用不能悄悄变成 LLVM 机器语义。
 
 复用 Racket 生态**不等于**任意 Racket 包都能在 MCU 上运行。主机宏依赖与目标运行时依赖分别审查兼容性和信任边界。不计划创建新 Scheme 方言或包管理器。
 
-默认采用 `racket/base`，通过普通 `require` 按需引入库，不承诺完整支持 base。兼容性依据实际语义与资源约束判定，不追求完整 `racket`。M1 当前先完善产品 brief 和可评审契约，实验及编译器、运行时实现均未启动。
+默认采用 `racket/base`，通过普通 `require` 按需引入库，不承诺完整支持 base。兼容性依据实际语义与资源约束判定，不追求完整 `racket`。M1 已获准开展可执行的可行性验证；编译器和运行时实现尚未启动。
 
 ## 从这里开始
 
@@ -34,7 +34,7 @@ raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
 | --- | --- | --- |
 | 主机工具 | macOS、Windows、Linux 的基础 CI | 三平台复现同一目标固件 |
 | 语言 | 拟定能力与拒绝规则 | 对照固定版本桌面 Racket 的差分测试 |
-| 原生产物 | 已选择 C 作为首个后端 | IR 校验、C 语义与 ELF 产物检查 |
+| 原生产物 | 已选择 LLVM 原生 AOT 后端 | IR 校验、LLVM 语义与 ELF 产物检查 |
 | 硬件 | 尚无已验证目标 | 一个 Cortex-M 参考板，再到真实产品 |
 | 实时性 | 无时序保证 | 具体板卡的栈、中断与时序证据 |
 | 商业使用 | MIT 源码权利 | 单独决策经过验证的分发与支持服务 |
