@@ -1,6 +1,7 @@
 #lang racket/base
-(require rackunit "../kiln-ir/semantic.rkt")
+(require "../kiln-ir/semantic.rkt")
 (module+ test
+  (require rackunit)
   (define (lit n) (literal n))
   (define (add a b) (ir-primitive 'integer-add (list a b)))
   (check-equal? (evaluate-semantic (branch (lit 0) (lit 7) (lit 9)))

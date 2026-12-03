@@ -1,6 +1,7 @@
 #lang racket/base
-(require rackunit "../kiln-ir/semantic.rkt" "../kiln-backend-llvm/emit.rkt")
+(require "../kiln-ir/semantic.rkt" "../kiln-backend-llvm/emit.rkt")
 (module+ test
+  (require rackunit)
   (define (lit v) (literal v))
   (define (op name a b) (ir-primitive name (list a b)))
   (define (emit node) (emit-pure-llvm node 8))

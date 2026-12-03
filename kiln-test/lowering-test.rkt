@@ -1,10 +1,11 @@
 #lang racket/base
-(require rackunit
+(require
          (rename-in racket/base [+ imported-add])
          "../kiln-frontend/lower.rkt"
          "../kiln-frontend/provenance.rkt"
          "../kiln-ir/semantic.rkt")
 (module+ test
+  (require rackunit)
   (define (lower stx) (lower-expanded-expression (expand stx)))
   (define (observe stx) (evaluate-semantic (lowered-expression-root (lower stx))))
   (check-equal? (observe #'(+ 20 22)) (+ 20 22))

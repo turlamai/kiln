@@ -1,6 +1,7 @@
 #lang racket/base
-(require rackunit "../kiln-ir/semantic.rkt" "../kiln-analysis/ranges.rkt")
+(require "../kiln-ir/semantic.rkt" "../kiln-analysis/ranges.rkt")
 (module+ test
+  (require rackunit)
   (define (lit v) (literal v))
   (define (op operation a b) (ir-primitive operation (list a b)))
   (define (range root [width 8])
