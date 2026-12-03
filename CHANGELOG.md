@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add internal trusted-module expansion using official Racket APIs, retain syntax objects and explicit phase imports, and add binding/phase and malformed-input regression fixtures. No target admission or isolation guarantee.
+
 - Supersede the native-C backend direction with LLVM native AOT, verified semantic/resource IR, a modular runtime and C ABI integration. Authorize permanent M1 feasibility regression tests; no compiler or hardware implementation is claimed.
 
 - Confirm `racket/base` as the default source entry with ordinary imports; determine compatibility by actual semantics and resource constraints without pursuing full base or full `racket` coverage.

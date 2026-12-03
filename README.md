@@ -4,7 +4,7 @@
 
 A Racket-native embedded platform being designed for dependable MCU products.
 
-**Status: architecture foundation.** This repository contains specifications, governance and executable documentation checks. It has no MCU compiler, target runtime, supported board or firmware release. Commercial-grade delivery is the engineering goal, not a claim of current readiness.
+**Status: architecture foundation.** This repository contains specifications, governance, executable documentation checks and initial internal frontend feasibility code. It has no MCU compiler, target runtime, supported board or firmware release. Commercial-grade delivery is the engineering goal, not a claim of current readiness.
 
 ## Direction
 
@@ -12,7 +12,7 @@ Use ordinary `#lang racket/base` modules, Racket's official expander, packages, 
 
 Racket ecosystem reuse does **not** imply that arbitrary Racket packages run on a microcontroller. Host macros and target runtime dependencies have separate compatibility and trust requirements. No new Scheme dialect or package manager is planned.
 
-`racket/base` is the default entry with ordinary `require`, not a promise of complete base support. Compatibility depends on actual semantics and resource constraints. Complete `racket` support is not a goal. M1 executable feasibility work is authorized; compiler/runtime implementation remains unstarted.
+`racket/base` is the default entry with ordinary `require`, not a promise of complete base support. Compatibility depends on actual semantics and resource constraints. Complete `racket` support is not a goal. M1 includes initial internal trusted-source expansion and binding/phase regression fixtures; no complete compiler or runtime exists.
 
 ## Start here
 
@@ -26,7 +26,7 @@ raco setup --check-pkg-deps --pkgs kiln
 raco scribble --htmls --dest build/manual kiln-doc/kiln.scrbl
 ```
 
-The local package is documentation-only and is not published to the catalog. The check commands do not test MCU behavior. See [getting started and recovery](docs/getting-started.md) for prerequisites, output locations and cleanup.
+The local package includes internal frontend feasibility code and is not published to the catalog. The check commands do not test MCU behavior. See [getting started and recovery](docs/getting-started.md) for prerequisites, output locations and cleanup.
 
 ## Scope and limits
 
