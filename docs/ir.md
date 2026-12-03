@@ -19,3 +19,7 @@ Each pass declares accepted IR version, preserved facts, invalidated analyses an
 Do not freeze SSA, binary encoding or a universal type system before experiments establish need. A small internal reference evaluator is a candidate oracle for the pure semantic IR, paired with desktop Racket. Property tests compare pre/post-pass observations; malformed fixtures prove verifier rejection. Native differential tests include side effects, integer boundaries, tail recursion and fault results. Retain minimized counterexamples as regression inputs.
 
 Debug locations survive inlining, desugaring and optimization as origin chains. Deterministic IDs derive from normalized build inputs, not hash iteration order or machine paths. Any serialization proposal must specify schema version, canonical ordering, explicit target layout and resource limits, with golden and hostile-input vectors before adoption.
+
+## Initial executable fragment
+
+The internal `kiln-ir/semantic.rkt` defines a pure single-value fragment with exact integer/boolean literals, lexical binding IDs, conditional evaluation and three integer primitives. Its verifier checks shape, arity, unique IDs and scope; its host reference evaluator preserves exact integers and Racket truth. This is not a complete type/effect verifier, frontend lowering, Nanopass integration or target admission. The permanent fixtures in `kiln-test/semantic-test.rkt` include desktop Racket oracles and malformed inputs. No public representation is frozen.
