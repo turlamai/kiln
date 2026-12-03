@@ -31,7 +31,7 @@
       [(bind-one id init body)
        (define value (walk init env))
        (walk body (hash-set env id value))]
-      [(primitive op (list left right))
+      [(ir-primitive op (list left right))
        (define a (walk left env))
        (define b (walk right env))
        (define opcode

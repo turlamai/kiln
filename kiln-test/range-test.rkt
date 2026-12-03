@@ -2,7 +2,7 @@
 (require rackunit "../kiln-ir/semantic.rkt" "../kiln-analysis/ranges.rkt")
 (module+ test
   (define (lit v) (literal v))
-  (define (op operation a b) (primitive operation (list a b)))
+  (define (op operation a b) (ir-primitive operation (list a b)))
   (define (range root [width 8])
     (range-analysis-result (analyze-signed-integers root width)))
   (check-equal? (range (lit -128)) (integer-range -128 -128))

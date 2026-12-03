@@ -46,7 +46,7 @@
          ;; Check both branches conservatively; no path-sensitive pruning yet.
          (visit condition env)
          (join node (visit yes env) (visit no env))]
-        [(primitive op (list left right))
+        [(ir-primitive op (list left right))
          (define a (visit left env))
          (define b (visit right env))
          (unless (and (integer-range? a) (integer-range? b))

@@ -2,7 +2,7 @@
 (require rackunit "../kiln-ir/semantic.rkt" "../kiln-backend-llvm/emit.rkt")
 (module+ test
   (define (lit v) (literal v))
-  (define (op name a b) (primitive name (list a b)))
+  (define (op name a b) (ir-primitive name (list a b)))
   (define (emit node) (emit-pure-llvm node 8))
   (check-equal? (emit (lit -128))
                 "define i8 @kiln_entry() {\nentry:\n  ret i8 -128\n}\n")

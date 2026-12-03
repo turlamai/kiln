@@ -55,7 +55,7 @@
             (kernel? #'head #'#%plain-app)
             (let ([op (operation #'callee)])
               (unless op (fail #'callee "unsupported application binding"))
-              (primitive op (list (walk #'left env) (walk #'right env))))]
+              (ir-primitive op (list (walk #'left env) (walk #'right env))))]
            [_ (fail stx "unsupported expanded expression")])]))
     (hash-set! origins node (syntax-source-origin stx))
     node)

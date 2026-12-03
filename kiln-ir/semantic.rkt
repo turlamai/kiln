@@ -1,7 +1,7 @@
 #lang racket/base
 (require racket/match)
 (provide (struct-out literal) (struct-out reference)
-         (struct-out bind-one) (struct-out branch) (struct-out primitive)
+         (struct-out bind-one) (struct-out branch) (struct-out ir-primitive)
          verify-semantic evaluate-semantic)
 ;; Internal pure, single-value fragment. IDs are assigned by a future
 ;; binding-aware lowering pass, not inferred from identifier spelling.
@@ -10,7 +10,7 @@
 (struct reference (id) #:transparent)
 (struct bind-one (id initializer body) #:transparent)
 (struct branch (condition consequent alternative) #:transparent)
-(struct primitive (operation operands) #:transparent)
+(struct ir-primitive (operation operands) #:transparent)
 (define (verify-semantic root)
   (define seen (make-hasheqv))
   (define (bad reason node)
@@ -32,7 +32,7 @@
        (visit body (cons id scope))]
       [(branch condition yes no)
        (visit condition scope) (visit yes scope) (visit no scope)]
-      [(primitive op args)
+      [(ir-primitive op args)
        (unless (and (memq op '(integer-add integer-subtract integer-equal))
                     (list? args) (= (length args) 2))
          (bad "unknown primitive or invalid arity" node))
@@ -52,7 +52,7 @@
        (run body (hash-set env id (run init env)))]
       [(branch condition yes no)
        (if (run condition env) (run yes env) (run no env))]
-      [(primitive op (list left right))
+      [(ir-primitive op (list left right))
        (define a (run left env))
        (define b (run right env))
        (unless (and (exact-integer? a) (exact-integer? b))
