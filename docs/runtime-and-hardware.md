@@ -4,15 +4,15 @@ Status: proposed obligations; no runtime, ABI layout, BSP or board is implemente
 
 ## Runtime contract
 
-Separate semantic values from physical representations. Initial experiments compare range-proven unboxed integers with a small tagged representation; no layout is selected yet. Record sizes, alignment, target endianness, pointer width, C compiler ABI, FPU mode and calling convention in the target manifest. Do not serialize native structs as a stable wire format.
+Separate semantic values from physical representations. Initial experiments compare range-proven unboxed integers with a small tagged representation; no layout is selected yet. Record sizes, alignment, target endianness, pointer width, target C ABI, FPU mode and calling convention in the target manifest. Do not serialize native structs as a stable wire format.
 
-The first profile aims for static storage and bounded stack. No general heap, collector, implicit host service or background task is assumed. If a feature needs allocation, its admission requires a new explicit profile and evidence. Tail-recursive execution must remain bounded in stack; indirect calls require complete effect summaries. Startup initializes runtime state, board resources and modules in a documented order before enabling application interrupts.
+The unified runtime is modular and selected by capability. The first profile aims for static storage and bounded stack; region allocation and optional GC require separate evidence. No general heap, collector, implicit host service or background task is assumed. If a feature needs allocation, its admission requires a new explicit profile and evidence. Tail-recursive execution must remain bounded in stack; indirect calls require complete effect summaries. Startup initializes runtime state, board resources and modules in a documented order before enabling application interrupts.
 
 ## C boundary obligations
 
 Every imported/exported symbol declares argument/return representation, arity, ownership, lifetime, nullability, bounds, alignment, thread/ISR context, reentrancy, allocation, blocking and failure behavior. A borrowed buffer cannot outlive its call unless an explicit transfer contract exists. Callbacks cannot retain stack objects or enter an unsupported runtime context. C drivers are trusted components with qualification evidence; an annotation alone does not prove their behavior.
 
-Signed overflow, invalid shifts, unsequenced effects, strict aliasing and misaligned access must not be emitted as implementations of valid Racket behavior. Sanitizers on the host and compiler diagnostics support this review; they do not prove absence of target-specific undefined behavior.
+LLVM lowering must preserve valid Racket behavior without unchecked overflow flags, poison, invalid shifts, misalignment or unjustified alias assumptions. The C ABI and foreign runtime code retain their own undefined-behavior obligations. LLVM verification, native differential tests and host runtime sanitizers support review; they do not prove target correctness.
 
 ## Hardware layers
 

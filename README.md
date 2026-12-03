@@ -8,11 +8,11 @@ A Racket-native embedded platform being designed for dependable MCU products.
 
 ## Direction
 
-Use ordinary `#lang racket/base` modules, Racket's official expander, packages, RackUnit and Scribble on the development machine. Compile an explicitly supported runtime capability profile through verified intermediate representations to C and a pinned cross-toolchain. Keep a small C runtime and hardware adapters on the device. Unsupported semantics must produce diagnostics; integer overflow, evaluation order and tail calls must never silently acquire C semantics.
+Use ordinary `#lang racket/base` modules, Racket's official expander, packages, RackUnit and Scribble on the development machine. Compile an explicitly supported runtime capability profile through verified semantic and resource IR to LLVM IR, native objects and ELF using pinned LLVM/LLD. Evaluate Nanopass for compiler passes. Use a modular, capability-selected device runtime and hardware adapters with C ABI interoperability. Unsupported semantics must produce diagnostics; integer overflow, evaluation order and tail calls must never silently acquire LLVM machine semantics.
 
 Racket ecosystem reuse does **not** imply that arbitrary Racket packages run on a microcontroller. Host macros and target runtime dependencies have separate compatibility and trust requirements. No new Scheme dialect or package manager is planned.
 
-`racket/base` is the default entry with ordinary `require`, not a promise of complete base support. Compatibility depends on actual semantics and resource constraints. Complete `racket` support is not a goal. M1 currently develops the product brief and reviewable contracts; experiments and compiler/runtime implementation have not started.
+`racket/base` is the default entry with ordinary `require`, not a promise of complete base support. Compatibility depends on actual semantics and resource constraints. Complete `racket` support is not a goal. M1 executable feasibility work is authorized; compiler/runtime implementation remains unstarted.
 
 ## Start here
 
@@ -34,7 +34,7 @@ The local package is documentation-only and is not published to the catalog. The
 | --- | --- | --- |
 | Host tooling | Foundation CI on macOS, Windows and Linux | Reproduce the same target image across hosts |
 | Language | Proposed capability and rejection rules | Differential tests against pinned desktop Racket |
-| Native output | C is the selected initial backend | Verified IR, C semantics and ELF artifact checks |
+| Native output | LLVM native AOT is the selected backend | Verified IR, LLVM semantics and ELF artifact checks |
 | Hardware | No qualified targets | One Cortex-M reference board, then a real product |
 | Real time | No timing guarantee | Board-specific stack, interrupt and timing evidence |
 | Commercial use | MIT source rights | Separate qualified distribution/support decisions |

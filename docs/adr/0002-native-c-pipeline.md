@@ -1,6 +1,6 @@
 # ADR 0002: Native C through verified representations
 
-Status: Accepted
+Status: Superseded by [ADR 0005](0005-llvm-native-aot.md)
 
 Date: 2026-11-16
 

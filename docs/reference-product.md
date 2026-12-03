@@ -62,7 +62,7 @@ Sources: ST's [F446 device](https://www.st.com/en/microcontrollers-microprocesso
 
 ## Toolchain and license decision inputs
 
-Evaluate [Arm GNU Toolchain](https://developer.arm.com/Tools%20and%20Software/Arm%20GNU%20Toolchain) for C/ELF/debug and a compatible OpenOCD/ST-LINK path. Record exact versions, checksums, host architecture, target triple, C standard, optimization, linker script, probe firmware and debug configuration before testing. No compiler, FPU ABI or clock tree is pinned by this document. The Racket host baseline remains CS 9.3.
+Evaluate [LLVM](https://llvm.org/) and [LLD](https://lld.llvm.org/) for native ELF generation, Clang for necessary C runtime/driver compilation, and a compatible OpenOCD/ST-LINK debug path. Record exact versions, checksums, host architecture, target triple, C standard, optimization, linker script, probe firmware and debug configuration before testing. No compiler, FPU ABI or clock tree is pinned by this document. The Racket host baseline remains CS 9.3.
 
 STM32CubeF4/F7 are SDK candidates, not dependencies. ST's [F7 license summary](https://www.st.com/resource/en/data_brief/stm32cubef7.pdf) lists multiple component licenses; a permissive HAL entry does not license the whole package uniformly. Inventory only the startup/CMSIS/HAL/LL/BSP files actually needed, verify their license texts at the selected commits, and separate host tools from code linked into firmware. Avoid copying demonstration projects as a shortcut. Compiler runtime libraries and debug tools need their own notice/redistribution review. No third-party source is adopted in this slice.
 
