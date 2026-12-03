@@ -1,5 +1,5 @@
 #lang racket/base
-(require racket/file racket/system racket/string rackunit
+(require racket/file racket/system
          "../kiln-frontend/lower.rkt"
          "../kiln-ir/semantic.rkt"
          "../kiln-backend-llvm/emit.rkt")
@@ -25,7 +25,12 @@
   p)
 (define (test-case stx expected)
   (define root (lowered-expression-root (lower-expanded-expression (expand stx))))
-  (check-equal? (evaluate-semantic root) expected)
+  (define observed (evaluate-semantic root))
+  (unless (equal? observed expected)
+    (raise-arguments-error 'native-differential
+                           "semantic reference disagrees with desktop Racket"
+                           "expression" (syntax->datum stx)
+                           "expected" expected "observed" observed))
   (define boolean-result? (boolean? expected))
   (define ir (write! "entry.ll" (emit-pure-llvm root 32)))
   (run! opt "-passes=verify" "-disable-output" ir)
@@ -57,6 +62,18 @@
    (test-case #'(= 2 3) (= 2 3))
    (test-case #'(= 2 2) (= 2 2))
    (test-case #'(if (= 1 1) #f #t) (if (= 1 1) #f #t))
+   ;; Negative control: a valid native program that disagrees with its
+   ;; oracle must produce nonzero status, not a successful smoke result.
+   (define wrong-ir (write! "wrong.ll"
+                            "define i32 @kiln_entry() { entry: ret i32 41 }\n"))
+   (define wrong-harness
+     (write! "wrong.c"
+             "#include <stdint.h>\nextern int32_t kiln_entry(void);\nint main(void) { return kiln_entry() == 42 ? 0 : 1; }\n"))
+   (define wrong-executable (build-path dir "wrong-oracle"))
+   (run! opt "-passes=verify" "-disable-output" wrong-ir)
+   (run! clang "-O2" "-Wno-override-module" wrong-ir wrong-harness "-o" wrong-executable)
+   (unless (= (system*/exit-code wrong-executable) 1)
+     (raise-user-error 'native-differential "native mismatch control did not return expected failure"))
    (define malformed (write! "malformed.ll"
                              "define i32 @broken() { entry: ret i1 0 }\n"))
    (when (system* opt "-passes=verify" "-disable-output" malformed)
