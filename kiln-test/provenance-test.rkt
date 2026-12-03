@@ -22,8 +22,14 @@
                 (list stx))
   (check-true (same-binding-at-phase? #'+ #'imported-add))
   (check-false (same-binding-at-phase? #'+ #'-))
-  (let ([+ 1])
-    (check-false (same-binding-at-phase? #'+ #'imported-add)))
+  ;; Quoting syntax inside a runtime let does not establish an expanded
+  ;; lexical binding. Inspect the actual binder and use after expansion.
+  (syntax-case (expand #'(let ([+ 1]) +)) ()
+    [(_ ([(binder) rhs]) use)
+     (begin
+       (check-equal? (identifier-binding #'use) 'lexical)
+       (check-true (same-binding-at-phase? #'binder #'use))
+       (check-false (same-binding-at-phase? #'use #'imported-add)))])
   (define unknown (datum->syntax #f 'unknown-kiln-binding))
   (check-false (same-binding-at-phase? unknown unknown))
   (check-exn exn:fail:contract? (lambda () (syntax-source-origin 'not-syntax)))
