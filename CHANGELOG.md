@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add an internal pure semantic IR fragment, scope/arity verifier, host reference evaluator and positive/rejection fixtures; no target admission or frozen encoding.
+
 - Add internal trusted-module expansion using official Racket APIs, retain syntax objects and explicit phase imports, and add binding/phase and malformed-input regression fixtures. No target admission or isolation guarantee.
 
 - Supersede the native-C backend direction with LLVM native AOT, verified semantic/resource IR, a modular runtime and C ABI integration. Authorize permanent M1 feasibility regression tests; no compiler or hardware implementation is claimed.
