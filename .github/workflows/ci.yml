@@ -31,6 +31,12 @@ jobs:
         run: |
           racket kiln-tools/check-foundation.rkt
           raco test kiln-test
+      - name: Verify and execute LLVM host differential corpus
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y llvm-20 clang-20
+          racket kiln-tools/native-differential.rkt opt-20 clang-20
       - name: Install documentation package
         run: raco pkg install --auto --name kiln --link "$PWD"
       - name: Check package dependency declarations
