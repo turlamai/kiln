@@ -82,8 +82,19 @@
             (if 0 (if (not #f) 42 2) 3))
      ;; Valid code producing the wrong value must fail at both optimization levels.
      (native! "define internal i32 @f() { entry: ret i32 41 }\ndefine i32 @kiln_entry() { entry: %v = call i32 @f()\n ret i32 %v }\n" 42 1)
+     ;; Opaque pointers allow mismatched direct-call signatures through the LLVM
+     ;; verifier. Kiln must reject arity mismatch before emission; use an
+     ;; explicitly typed malformed call for the LLVM negative control.
+     (define rejected? #f)
+     (with-handlers ([exn:fail:contract? (lambda (_) (set! rejected? #t))])
+       (emit-function-module-llvm
+        (list (function-body 0 '() (invoke 1 '()))
+              (function-body 1 '(0) (reference 0)))
+        (hasheqv 0 '() 1 (list (r 0 1))) 32 0))
+     (unless rejected?
+       (raise-user-error 'native-function-differential "Kiln accepted wrong call arity"))
      (define bad (write! "bad.ll"
-                         "define internal i32 @f(i32 %p) { entry: ret i32 %p }\ndefine i32 @kiln_entry() { entry: %v = call i32 @f()\n ret i32 %v }\n"))
+                         "define internal i32 @f(i32 %p) { entry: ret i32 %p }\ndefine i32 @kiln_entry() { entry: %v = call i32 (i32) @f()\n ret i32 %v }\n"))
      (when (system* opt "-passes=verify" "-disable-output" bad)
        (raise-user-error 'native-function-differential "LLVM accepted invalid call"))
      (displayln "Native multi-function differential cases passed (host only)."))
