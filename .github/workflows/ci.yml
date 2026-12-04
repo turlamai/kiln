@@ -25,6 +25,8 @@ jobs:
           distribution: full
           variant: CS
           architecture: x64
+      - name: Install Nanopass fit-test dependency
+        run: raco pkg install --auto --skip-installed nanopass
       - name: Foundation contracts and rejection regression tests
         run: |
           racket kiln-tools/check-foundation.rkt
