@@ -40,6 +40,7 @@ jobs:
           racket kiln-tools/native-function-differential.rkt opt-20 clang-20
           racket kiln-tools/source-native.rkt opt-20 clang-20
           racket kiln-tools/cortex-m4-object.rkt opt-20 clang-20 ld.lld-20 llvm-readobj-20
+          racket kiln-tools/cortex-m4-startup.rkt clang-20 ld.lld-20 llvm-readobj-20
       - name: Install documentation package
         run: raco pkg install --auto --name kiln --link "$PWD"
       - name: Check package dependency declarations
