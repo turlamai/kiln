@@ -36,3 +36,7 @@ Every acceptance record follows the proposed [evidence contract](evidence-contra
 ## Current commands
 
 Use the [getting-started commands](getting-started.md). The foundation checker is deliberately limited: it validates repository document structure and local links, not prose correctness, translation equivalence, external URL availability or full Markdown syntax. Human review remains required. Its regression tests use disposable directories and never mutate repository files.
+
+## Developer experience gate
+
+Apply the [developer experience contract](developer-experience.md) to each new public interface. Before release, verify clean install, help/discovery, noninteractive usage, versioned machine-readable success and failure, no side effects on rejected requests, documented public API and runnable examples. A passing documentation build is not an onboarding test. No unverified hardware operation may be advertised as supported.

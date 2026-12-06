@@ -5,6 +5,7 @@ Each subject has one canonical owner. Foundation baseline: 2026-11-16; source-po
 | Question | Canonical owner |
 | --- | --- |
 | How do I check this foundation? | [Getting started](getting-started.md) / [中文](getting-started.zh-CN.md) |
+| How should humans and agents use Kiln? | [Developer experience](developer-experience.md) |
 | What must the platform deliver? | [Requirements](requirements.md) |
 | Which layer owns a responsibility? | [Architecture](architecture.md) |
 | What does accepting Racket mean? | [Language contract](language-contract.md) |

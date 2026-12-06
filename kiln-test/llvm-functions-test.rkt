@@ -9,9 +9,9 @@
   (define ir (emit-function-module-llvm fs ds 32 0))
   (check-equal? ir
     (string-append
-     "define internal i32 @kiln_fn_0() {\nentry:\n  %v0 = call i32 @kiln_fn_1(i32 40, i32 2)\n  ret i32 %v0\n}\n\n"
-     "define internal i32 @kiln_fn_1(i32 %p0, i32 %p1) {\nentry:\n  %v0 = add i32 %p0, %p1\n  ret i32 %v0\n}\n\n"
-     "define i32 @kiln_entry() {\nentry:\n  %result = call i32 @kiln_fn_0()\n  ret i32 %result\n}\n"))
+     "define internal i32 @kiln_fn_0() nounwind {\nentry:\n  %v0 = call i32 @kiln_fn_1(i32 40, i32 2)\n  ret i32 %v0\n}\n\n"
+     "define internal i32 @kiln_fn_1(i32 %p0, i32 %p1) nounwind {\nentry:\n  %v0 = add i32 %p0, %p1\n  ret i32 %v0\n}\n\n"
+     "define i32 @kiln_entry() nounwind {\nentry:\n  %result = call i32 @kiln_fn_0()\n  ret i32 %result\n}\n"))
   (check-equal? (emit-function-module-llvm (reverse fs) ds 32 0) ir)
   (check-equal? (evaluate-function fs 0 '()) 42)
   (check-exn exn:fail:contract? (lambda () (emit-function-module-llvm fs ds 32 1)))
