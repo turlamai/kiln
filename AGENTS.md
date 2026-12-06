@@ -18,3 +18,7 @@ At every bounded slice read this file, [documentation map](docs/README.md), [han
 Run `racket kiln-tools/check-foundation.rkt`, `raco test kiln-test`, `raco setup --check-pkg-deps --pkgs kiln` and the Scribble command in [getting started](docs/getting-started.md). The package must first be linked as documented. CI runs the same foundation on macOS, Windows and Linux; the required aggregate is `Foundation gate`. Never count skipped/cancelled/unrun jobs as passes. Future compiler/hardware work adds the corresponding [validation gates](docs/validation.md), including output-side red/green checks, before making claims.
 
 Update contracts and bilingual user promises in the same change. Finish with evidence, changelog where relevant, the next bounded handoff, commit and push; follow affected CI to green. No release publication, force push or destructive history changes without owner approval.
+
+## Developer experience
+
+Human-friendly and agent-native are design constraints from the first implementation, not release polish. Follow [developer experience](docs/developer-experience.md) for every public interface. Keep core operations reusable from Racket and CLI; never require parsing human terminal output. Stable public features require tested examples, Scribble API documentation, discoverable capabilities, versioned machine contracts and explicit hardware authorization boundaries.

@@ -22,6 +22,9 @@ Kiln enables developers to produce inspectable, reproducible MCU firmware from s
 | REQ-012 | Keep devices offline and free of platform licensing services | Dependency audit; product commerce stays outside runtime | M4 |
 | REQ-013 | Default to `racket/base` with ordinary imports; assess semantics/effects/resources without pursuing full base or full `racket` | Reviewed admission/rejection/unknown cases and traceable capability decisions | M1–M2 |
 
+| REQ-014 | Human-friendly and agent-native public operations using shared core semantics | [Developer experience](developer-experience.md), clean onboarding and machine-contract tests | M1–M4 |
+| REQ-015 | Racket-native Scribble guide/reference, tested examples and bilingual user journeys | Documentation coverage, clean install and example execution | M4 |
+
 ## First target decision inputs
 
 Cortex-M4/M7 with a bare-metal adapter is the initial investigation envelope, not a support commitment. Compare at least two obtainable boards for debug probes, open toolchains, documented clocks/interrupts, SDK redistribution rights, RAM/Flash headroom and access to UART, timer, ADC, PWM and CAN. Exact board, part revision, floating-point ABI and clock tree remain open until M1 evidence is reviewed. Existing STM32 experience is useful evidence, not sufficient selection justification.
