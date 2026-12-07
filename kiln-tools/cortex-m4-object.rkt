@@ -1,6 +1,6 @@
 #lang racket/base
 (require racket/file racket/system racket/port racket/string
-         "source-driver.rkt")
+         "source-driver.rkt" "../kiln-analysis/native-frames.rkt")
 ;; Cross-object/link feasibility only. Synthetic memory regions are not a BSP.
 ;; No vector table, reset handler, runtime, flashing or device execution.
 (module+ main
@@ -53,6 +53,31 @@
                  (regexp-match? #rx"Name: [^ (\\r\\n]" sym))
         (raise-user-error 'cortex-m4-object "undefined symbol in linked ELF: ~a" sym)))
     (displayln s))
+  (define (frame-check! object report)
+    ;; Independent inventory comes from emitted ELF function symbols, not IR.
+    (define symbols (capture! readobj "--symbols" object))
+    (define expected
+      (for/list ([sym (in-list (cdr (regexp-split #rx"Symbol \\{" symbols)))]
+                 #:when (and (regexp-match? #rx"Type: Function" sym)
+                             (not (regexp-match? #rx"Section: Undefined" sym))))
+        (define name (regexp-match #px"Name: ([A-Za-z_][A-Za-z0-9_.]*)[ \\r\\n]" sym))
+        (unless name (error 'cortex-m4-object "unsupported function symbol: ~a" sym))
+        (cadr name)))
+    (unless (member "kiln_entry" expected)
+      (error 'cortex-m4-object "missing entry in native inventory"))
+    (define frames (parse-stack-usage (file->string report)))
+    (define verified (require-static-frames frames expected))
+    (define (rejects? rows)
+      (with-handlers ([exn:fail:contract? (lambda (_) #t)])
+        (require-static-frames rows expected)
+        #f))
+    (unless (and (rejects? (cdr frames))
+                 (rejects? (cons (native-frame "unexpected_helper" 0 "static") frames))
+                 (rejects? (cons (native-frame (native-frame-symbol (car frames)) 0 "dynamic")
+                                 (cdr frames))))
+      (error 'cortex-m4-object "invalid frame evidence accepted"))
+    (for ([name (in-list (sort (hash-keys verified) string<?))])
+      (displayln (list 'native-static-frame name (hash-ref verified name)))))
   (dynamic-wind void
     (lambda ()
       (for ([exe (in-list (list opt clang lld readobj))]) (run! exe "--version"))
@@ -85,7 +110,8 @@
         (define object (build-path dir (string-append level ".o")))
         (define elf (build-path dir (string-append level ".elf")))
         (define map-file (build-path dir (string-append level ".map")))
-        (apply run! clang (append target-flags (list level "-ffreestanding" "-c" ir "-o" object)))
+        (apply run! clang (append target-flags (list level "-ffreestanding" "-fstack-usage" "-c" ir "-o" object)))
+        (frame-check! object (path-replace-extension object #".su"))
         (arm-headers! object)
         (run! lld "--no-undefined" "--fatal-warnings" "-T" script "-Map" map-file object "-o" elf)
         (link-check! elf)
