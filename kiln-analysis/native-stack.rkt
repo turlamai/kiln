@@ -1,0 +1,52 @@
+#lang racket/base
+(require racket/list "native-frames.rkt" "call-graph.rkt")
+(provide (struct-out native-call) (struct-out native-function-calls)
+         (struct-out conditional-native-stack) analyze-native-stack)
+;; Caller-provided machine-call evidence, not a disassembler.
+;; Every symbol must have a row, including leaves. Unknown transfers are errors.
+(struct native-call (target kind) #:transparent)
+(struct native-function-calls (symbol calls) #:transparent)
+(struct conditional-native-stack (bytes witness budget within-budget?) #:transparent)
+(define (bad msg v)
+  (raise-arguments-error 'analyze-native-stack msg "value" v))
+(define (analyze-native-stack frames inventory graph-rows entry budget)
+  (define weights (require-static-frames frames inventory))
+  (unless (and (string? entry) (hash-has-key? weights entry))
+    (bad "unknown entry" entry))
+  (unless (exact-nonnegative-integer? budget) (bad "invalid budget" budget))
+  (unless (and (list? graph-rows) (andmap native-function-calls? graph-rows)
+               (andmap (lambda (r) (string? (native-function-calls-symbol r))) graph-rows)
+               (equal? (sort (map native-function-calls-symbol graph-rows) string<?)
+                       (sort inventory string<?)))
+    (bad "incomplete or duplicate machine function rows" graph-rows))
+  (define names (sort inventory string<?))
+  (define ids (for/hash ([name (in-list names)] [id (in-naturals)]) (values name id)))
+  (define by-id (list->vector names))
+  (define summaries
+    (for/list ([r (in-list graph-rows)])
+      (define calls (native-function-calls-calls r))
+      (unless (list? calls) (bad "invalid calls" r))
+      (function-summary
+       (hash-ref ids (native-function-calls-symbol r)) 0
+       (for/list ([c (in-list calls)])
+         (unless (and (native-call? c)
+                      (eq? (native-call-kind c) 'direct)
+                      (string? (native-call-target c))
+                      (hash-has-key? ids (native-call-target c)))
+           (bad "unresolved or unsupported machine transfer" c))
+         (direct-call (hash-ref ids (native-call-target c)) 0)))))
+  ;; Reuse the closed graph verifier, including disconnected cycles.
+  (define graph (analyze-call-graph summaries))
+  (define memo (make-hasheqv))
+  (define (visit id)
+    (hash-ref! memo id
+      (lambda ()
+        (define best
+          (for/fold ([best #f]) ([child (in-list (hash-ref (call-graph-edges graph) id))])
+            (define next (visit child))
+            (if (or (not best) (> (car next) (car best))) next best)))
+        (define name (vector-ref by-id id))
+        (cons (+ (hash-ref weights name) (if best (car best) 0))
+              (cons name (if best (cdr best) '()))))))
+  (define result (visit (hash-ref ids entry)))
+  (conditional-native-stack (car result) (cdr result) budget (<= (car result) budget)))

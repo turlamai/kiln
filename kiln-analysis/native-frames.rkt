@@ -1,0 +1,45 @@
+#lang racket/base
+(require racket/list racket/string)
+(provide (struct-out native-frame) parse-stack-usage require-static-frames)
+;; Experimental Clang .su reader; frame evidence only, not a call-chain bound.
+(struct native-frame (symbol bytes kind) #:transparent)
+(define (bad msg value)
+  (raise-arguments-error 'native-frame-evidence msg "value" value))
+(define (parse-stack-usage text)
+  (unless (string? text) (bad "expected stack usage text" text))
+  (define seen (make-hash))
+  (define frames
+    (for/list ([line (in-list (string-split text "\n" #:trim? #f))]
+               #:unless (string=? (string-trim line) ""))
+      (define fields (string-split (string-trim line) "\t" #:trim? #f))
+      (unless (= (length fields) 3) (bad "invalid stack usage row" line))
+      ;; Restrict to generated C-compatible symbols. Clang may emit source:line:
+      ;; symbol or a bare symbol when no source location is available.
+      (define name-match (regexp-match #px"(?:^|:)([A-Za-z_][A-Za-z0-9_.]*)$" (car fields)))
+      (unless name-match (bad "unsupported symbol spelling" line))
+      (define name (cadr name-match))
+      (unless (regexp-match? #px"^[0-9]+$" (cadr fields)) (bad "invalid frame size" line))
+      (define size (string->number (cadr fields)))
+      (define kind (caddr fields))
+      (unless (member kind '("static" "dynamic" "dynamic,bounded"))
+        (bad "unknown stack qualifier" line))
+      (when (hash-has-key? seen name) (bad "duplicate native symbol" name))
+      (hash-set! seen name #t)
+      (native-frame name size kind)))
+  (when (null? frames) (bad "empty stack usage report" text))
+  (sort frames string<? #:key native-frame-symbol))
+;; Require exact expected native symbol inventory from an independent source.
+;; Dynamic rows fail closed, even if a tool calls them bounded.
+(define (require-static-frames frames expected)
+  (unless (and (list? expected) (pair? expected) (andmap string? expected)
+               (= (length expected) (length (remove-duplicates expected))))
+    (bad "invalid expected symbol inventory" expected))
+  (unless (and (list? frames) (andmap native-frame? frames)
+               (andmap (lambda (f) (and (string? (native-frame-symbol f))
+                                       (exact-nonnegative-integer? (native-frame-bytes f))
+                                       (equal? (native-frame-kind f) "static"))) frames))
+    (bad "nonstatic or invalid native frame evidence" frames))
+  (unless (equal? (sort (map native-frame-symbol frames) string<?) (sort expected string<?))
+    (bad "native symbol inventory mismatch" (map native-frame-symbol frames)))
+  (for/hash ([f (in-list frames)])
+    (values (native-frame-symbol f) (native-frame-bytes f))))

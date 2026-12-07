@@ -1,0 +1,27 @@
+#lang racket/base
+(module+ test
+  (require rackunit "../kiln-analysis/native-frames.rkt" "../kiln-analysis/native-stack.rkt")
+  (define inventory '("entry" "a" "b" "c"))
+  (define frames (map (lambda (n s) (native-frame n s "static")) inventory '(8 4 32 4)))
+  (define (row name . targets)
+    (native-function-calls name (map (lambda (t) (native-call t 'direct)) targets)))
+  (define rows (list (row "entry" "a" "b") (row "a" "c") (row "b") (row "c")))
+  (define (analyze [g rows] [budget 40] [f frames])
+    (analyze-native-stack f inventory g "entry" budget))
+  (check-equal? (analyze) (conditional-native-stack 40 '("entry" "b") 40 #t))
+  (check-equal? (analyze (reverse rows)) (analyze))
+  (check-false (conditional-native-stack-within-budget? (analyze rows 39)))
+  (for ([g (in-list (list (cdr rows)
+                          (cons (car rows) rows)
+                          (cons (row "entry" "missing") (cdr rows))
+                          (cons (row "entry" "entry") (cdr rows))
+                          (cons (native-function-calls "entry" (list (native-call "a" 'indirect))) (cdr rows))
+                          (cons (native-function-calls "entry" (list (native-call "a" 'tail))) (cdr rows))
+                          (list (row "entry") (row "a" "c") (row "b") (row "c" "a"))))])
+    (check-exn exn:fail:contract? (lambda () (analyze g))))
+  (check-exn exn:fail:contract? (lambda () (analyze rows -1)))
+  (check-exn exn:fail:contract? (lambda () (analyze rows 40 (cdr frames))))
+  (check-exn exn:fail:contract?
+    (lambda () (analyze rows 40 (cons (native-frame "entry" 8 "dynamic") (cdr frames)))))
+  (check-exn exn:fail:contract?
+    (lambda () (analyze-native-stack frames inventory rows "missing" 40))))
