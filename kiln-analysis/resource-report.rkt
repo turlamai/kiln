@@ -1,0 +1,66 @@
+#lang racket/base
+(require racket/list "../kiln-ir/function-body.rkt" "call-graph.rkt")
+(provide (struct-out semantic-resource-report)
+         analyze-semantic-resources
+         (struct-out assumed-stack-report)
+         analyze-assumed-stack)
+;; Conservative syntactic call graph, both branches included.
+;; Semantic depth excludes startup, wrapper, interrupts and native helpers.
+(struct semantic-resource-report (entry reachable unreachable depth witness) #:transparent)
+(struct assumed-stack-report (bytes witness budget within-budget?) #:transparent)
+(define (reject who message value)
+  (raise-arguments-error who message "value" value))
+(define (graph-for functions entry who)
+  (define graph (verify-functions functions))
+  (unless (and (exact-nonnegative-integer? entry)
+               (hash-has-key? (call-graph-edges graph) entry))
+    (reject who "unknown entry" entry))
+  graph)
+(define (reachable-ids graph entry)
+  (define seen (make-hasheqv))
+  (define (visit id)
+    (unless (hash-has-key? seen id)
+      (hash-set! seen id #t)
+      (for ([target (in-list (hash-ref (call-graph-edges graph) id))])
+        (visit target))))
+  (visit entry)
+  (sort (hash-keys seen) <))
+;; Memoized weighted longest path in an already verified DAG.
+;; Equal weights select the first path under sorted edges.
+(define (longest graph entry weight)
+  (define memo (make-hasheqv))
+  (define (visit id)
+    (hash-ref! memo id
+      (lambda ()
+        (define children (hash-ref (call-graph-edges graph) id))
+        (define best
+          (for/fold ([best #f]) ([child (in-list children)])
+            (define candidate (visit child))
+            (if (or (not best) (> (car candidate) (car best))) candidate best)))
+        (cons (+ (weight id) (if best (car best) 0))
+              (cons id (if best (cdr best) '()))))))
+  (visit entry))
+(define (analyze-semantic-resources functions entry)
+  (define graph (graph-for functions entry 'analyze-semantic-resources))
+  (define reachable (reachable-ids graph entry))
+  (define all (sort (hash-keys (call-graph-edges graph)) <))
+  (define result (longest graph entry (lambda (_) 1)))
+  (semantic-resource-report entry reachable
+                            (filter (lambda (id) (not (memv id reachable))) all)
+                            (car result) (cdr result)))
+;; Assumptions supplied by the caller, NOT extracted from native code.
+;; The caller must separately establish each frame bound and graph coverage.
+;; This only proves the arithmetic on those assumptions.
+(define (analyze-assumed-stack functions entry frames budget)
+  (define who 'analyze-assumed-stack)
+  (define graph (graph-for functions entry who))
+  (define reachable (reachable-ids graph entry))
+  (unless (exact-nonnegative-integer? budget) (reject who "invalid budget" budget))
+  (unless (and (hash? frames) (= (hash-count frames) (length reachable))
+               (andmap (lambda (id)
+                         (and (hash-has-key? frames id)
+                              (exact-nonnegative-integer? (hash-ref frames id))))
+                       reachable))
+    (reject who "expected one nonnegative assumed frame size per reachable function" frames))
+  (define result (longest graph entry (lambda (id) (hash-ref frames id))))
+  (assumed-stack-report (car result) (cdr result) budget (<= (car result) budget)))
