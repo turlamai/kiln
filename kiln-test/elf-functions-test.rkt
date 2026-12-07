@@ -1,6 +1,8 @@
 #lang racket/base
 (module+ test
-  (require rackunit "../kiln-analysis/elf-functions.rkt" "../kiln-analysis/objdump-thumb.rkt")
+  (require rackunit "../kiln-analysis/elf-functions.rkt" "../kiln-analysis/objdump-thumb.rkt"
+           "../kiln-analysis/elf-thumb-evidence.rkt"
+           "../kiln-analysis/native-stack.rkt")
   (define b (make-bytes 320 0))
   (define (put! at size value [data b])
     (bytes-copy! data at (integer->integer-bytes value size #f #f)))
@@ -14,6 +16,15 @@
     (apply put! x))
   (bytes-copy! b 272 #"\0entry\0")
   (check-equal? (read-arm-function-extents b) (list (function-extent "entry" 4096 4)))
+  (bytes-copy! b 224 (bytes #x2a #x20 #x70 #x47))
+  (check-equal? (map function-image-bytes (read-arm-function-images b))
+                (list (bytes #x2a #x20 #x70 #x47)))
+  (define listing "00001000 <entry>:\n 1000: 202a movs r0, #0x2a\n 1002: 4770 bx lr\n")
+  (check-equal? (compare-elf-thumb-listing b listing)
+                (list (native-function-calls "entry" '())))
+  (define altered (bytes-copy b))
+  (bytes-set! altered 224 #x2b)
+  (check-exn exn:fail:contract? (lambda () (compare-elf-thumb-listing altered listing)))
   (for ([x (in-list '((18 2 62) (48 2 0) (168 4 9) (260 4 4096)
                        (264 4 0) (264 4 10) (270 2 0) (112 4 2)
                        (256 4 15) (120 4 319)))])
