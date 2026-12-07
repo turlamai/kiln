@@ -1,0 +1,13 @@
+# Experimental native frame evidence
+
+Clang 20 provides -fstack-usage (see https://releases.llvm.org/20.1.0/tools/clang/docs/ClangCommandLineReference.html). This internal parser accepts tab-separated .su rows for generated C-compatible symbols. It rejects malformed sizes, duplicates, unknown qualifiers, empty reports, dynamic stack usage and incomplete or unexpected symbol inventories at the static-evidence gate.
+
+A static frame entry is evidence for one machine function, not maximum firmware stack consumption. Independent emitted-symbol inventory, toolchain identity, actual machine-level calls, ABI, startup, interrupts and helpers remain separate obligations. Optimization can remove or inline semantic functions. Do not equate IR IDs with native symbols without evidence. Synthetic parser fixtures are not measured target frames. The Cortex-M4 cross-object experiment now requests actual Clang .su output at O0 and O2 and checks exact coverage against defined function symbols from llvm-readobj, including kiln_entry. Missing, unexpected and dynamic rows are seeded rejection controls. CI execution remains pending. No public API or qualified target claim.
+
+## Conditional native call-chain bound
+
+The native-stack module consumes a separately established complete symbol inventory, static frame rows and explicit machine-call rows (including leaves). It rejects unknown symbols, indirect or tail transfers, duplicate/missing rows and cycles even in disconnected functions. It sums static frames on the heaviest direct-call path, reports a deterministic witness and compares against an explicit budget. This is conditional on complete, sound machine-call and frame evidence; no extractor has yet established that premise. Startup, interrupt nesting, ABI overhead not captured by the frames, and other runtime activity remain outside the result. Synthetic graph tests do not qualify a real firmware stack.
+
+## Restricted Thumb instruction adapter
+
+The experimental thumb-calls module consumes normalized instruction records and independently supplied function extents. It checks contiguous instruction coverage, disjoint functions, exact direct BL targets, local branch targets and absence of fallthrough past an extent. A small mnemonic/operand allowlist rejects all other transfers, including indirect branches, cross-function jumps, POP-to-PC and unknown instructions. This is not a binary decoder: the caller must establish that the normalized records faithfully describe all bytes in the actual executable. It does not establish return-address integrity or stack-frame correctness. Synthetic regressions exercise the adapter and conditional native-stack integration; real disassembly and additional proven instruction families remain pending.
