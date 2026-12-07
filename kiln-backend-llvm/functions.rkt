@@ -3,7 +3,7 @@
          "../kiln-ir/semantic.rkt" "../kiln-ir/function-body.rkt"
          "../kiln-analysis/ranges.rkt" "../kiln-analysis/function-ranges.rkt")
 (provide emit-function-module-llvm)
-;; Closed host feasibility module. All user functions have internal linkage.
+;; Closed pure feasibility module. Verified acyclic calls and range-safe integer/boolean\n;; operations have no exception/unwind effects. Revisit nounwind before admitting FFI,\n;; allocation, faults or other effectful operations. All user functions have internal linkage.
 ;; Only a zero-argument wrapper is externally visible. No target ABI claim.
 (define (emit-function-module-llvm functions domains width entry)
   (define proof (analyze-function-ranges functions domains width))
@@ -76,7 +76,7 @@
     (define arguments
       (for/list ([d (in-list (hash-ref params id))] [i (in-naturals)])
         (cons (domain-type d) (format "%p~a" i))))
-    (line! (format "define internal ~a ~a(~a) {" (return-type id) (name id)
+    (line! (format "define internal ~a ~a(~a) nounwind {" (return-type id) (name id)
                    (string-join (for/list ([v (in-list arguments)])
                                   (format "~a ~a" (car v) (cdr v))) ", ")))
     (label! "entry")
@@ -92,5 +92,5 @@
   (string-append
    (string-join (map emit (sort functions < #:key function-body-id)) "\n\n")
    "\n\n"
-   (format "define ~a @kiln_entry() {\nentry:\n  %result = call ~a ~a()\n  ret ~a %result\n}\n"
+   (format "define ~a @kiln_entry() nounwind {\nentry:\n  %result = call ~a ~a()\n  ret ~a %result\n}\n"
            ty ty (name entry) ty)))
