@@ -60,7 +60,7 @@
       (for/list ([sym (in-list (cdr (regexp-split #rx"Symbol \\{" symbols)))]
                  #:when (and (regexp-match? #rx"Type: Function" sym)
                              (not (regexp-match? #rx"Section: Undefined" sym))))
-        (define name (regexp-match #px"Name: ([A-Za-z_][A-Za-z0-9_.]*)[ \\r\\n]" sym))
+        (define name (regexp-match #px"Name: ([A-Za-z_][A-Za-z0-9_.]*)[[:space:]]" sym))
         (unless name (error 'cortex-m4-object "unsupported function symbol: ~a" sym))
         (cadr name)))
     (unless (member "kiln_entry" expected)
