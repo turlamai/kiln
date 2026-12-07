@@ -1,0 +1,3 @@
+# Experimental LLVM Thumb disassembly adapter
+
+`parse-thumb-objdump` accepts a restricted textual format with hexadecimal halfword encodings, absolute hexadecimal branch targets, and independently provided function extents. It rejects unexpected headers, unknown lines, incomplete coverage, unsupported operands/transfers and nonlocal branches. The fixtures model LLVM objdump output; actual LLVM version/format compatibility is not yet established. Raw encodings are counted, not independently decoded or compared with ELF bytes. This adapter is not a firmware stack proof. Real tool invocation, ELF symbol extraction, executable byte comparison and supported prologue/epilogue expansion remain required.
