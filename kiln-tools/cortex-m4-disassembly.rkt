@@ -32,7 +32,7 @@
   (define (listing elf)
     (define out (open-output-string))
     (parameterize ([current-output-port out])
-      (run! objdump "-d" "--show-raw-insn" "--print-imm-hex" elf))
+      (run! objdump "-d" "--print-imm-hex" elf))
     (get-output-string out))
   (define (rejects? bytes text)
     (with-handlers ([exn:fail:contract? (lambda (_) #t)])

@@ -5,3 +5,5 @@
 ## Real toolchain regression
 
 Linux CI now invokes Clang, LLD and LLVM objdump 20 on a sized Cortex-M4 assembly leaf, checks its empty call inventory against actual ELF bytes, and rejects a changed printed encoding and an indirect branch fixture. This gate is pending execution; it is not compiled Racket or target execution evidence.
+
+LLVM 20.1.8 CI rejected the GNU-style `--show-raw-insn` option. Use the LLVM default raw instruction display with `-d --print-imm-hex`; byte comparison remains mandatory. Actual output compatibility is still subject to the next gate.
