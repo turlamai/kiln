@@ -7,3 +7,5 @@
 运行 `racket kiln-tools/kiln-cli.rkt doctor --json` 检查 PATH 中 LLVM 20 实验工具和可选 QEMU。退出码 0 表示成功生成报告，不代表环境就绪。查看 native_tools_present 及各工具 available 字段；版本与目标兼容性尚未验证。报告包含本地路径。
 
 在仓库根目录执行 `raco pkg install --auto --name kiln --link .`。将 Racket 启动器目录加入 PATH 后，执行 `kiln capabilities --json`、`kiln doctor --json` 或 `kiln check main.rkt`。原有仓库内调用方式仍可使用，不代表已经正式发布。
+
+运行 `kiln new hello` 创建实验工程，然后运行 `kiln check hello/main.rkt`。目标目录必须不存在且父目录必须存在。生成 main.rkt 和信息性 kiln.json，目标平台尚未配置。不覆盖已有文件；若创建后写入失败，保留部分产物以供检查。尚未接入 build 或板卡选择。

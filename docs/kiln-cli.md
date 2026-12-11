@@ -7,3 +7,5 @@ From the repository root, run `racket kiln-tools/kiln-cli.rkt --help`, `racket k
 Use `racket kiln-tools/kiln-cli.rkt doctor --json` for read-only PATH discovery of the LLVM 20 experiment tools and optional QEMU. Exit 0 means the report was produced, not that the environment is ready. Inspect native_tools_present and per-tool available; versions and target compatibility remain unverified. Paths are local environment details.
 
 Install from the repository root with `raco pkg install --auto --name kiln --link .`. Ensure the Racket launcher directory is on PATH, then run `kiln capabilities --json`, `kiln doctor --json`, or `kiln check main.rkt`. The repository-relative commands remain available. No public release is implied.
+
+Create an experimental project with `kiln new hello`, then `kiln check hello/main.rkt`. The explicit destination must not exist; its parent must exist. The command writes main.rkt and an informational kiln.json manifest, with target unconfigured. It never overwrites existing files. If a write fails after directory creation, partial output remains for inspection. No build integration or board selection yet.
