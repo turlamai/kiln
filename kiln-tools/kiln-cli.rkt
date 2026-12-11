@@ -1,11 +1,11 @@
 #lang racket/base
 (require json racket/match "source-check.rkt" "elf-report.rkt"
-         "source-check-cli.rkt" "elf-report-cli.rkt" "doctor.rkt" "project.rkt")
+         "source-check-cli.rkt" "elf-report-cli.rkt" "doctor.rkt" "project.rkt" "project-check.rkt")
 (provide kiln-capabilities run-kiln-cli)
 (define (kiln-capabilities)
   (hasheq 'schema_version 1 'operation "capabilities" 'status "ok"
           'maturity "experimental"
-          'operations '("capabilities" "doctor" "check" "elf-resources" "new")
+          'operations '("capabilities" "doctor" "check" "elf-resources" "new" "check-project")
           'source_check (source-check-capabilities)
           'elf_resources (elf-report-capabilities)
           'hardware_operations #f 'writes_artifacts #t
@@ -22,12 +22,18 @@
      (cond [(equal? (hash-ref result 'status) "ok") 0]
            [(equal? (hash-ref result 'status) "invalid_request") 2]
            [else 1])]
+    [(list "check-project" directory)
+     (define result (check-project directory))
+     (write-json result) (newline)
+     (cond [(equal? (hash-ref result 'status) "ok") 0]
+           [(equal? (hash-ref result 'status) "invalid_request") 2]
+           [else 1])]
     [(list* "check" rest)
      (run-source-check-cli (list->vector (cons "check" rest)))]
     [(list* "elf-resources" rest)
      (run-elf-report-cli (list->vector (cons "elf-resources" rest)))]
     [(or (list "--help") (list "help"))
-     (displayln "Kiln experimental CLI: capabilities [--json] | doctor [--json] | new DIRECTORY | check PATH [ENTRY WIDTH] | elf-resources ELF NAME START SIZE ...")
+     (displayln "Kiln experimental CLI: capabilities [--json] | doctor [--json] | new DIRECTORY | check-project DIRECTORY | check PATH [ENTRY WIDTH] | elf-resources ELF NAME START SIZE ...")
      (displayln "Check trusted Racket source only. No hardware operations. Reports are JSON.")
      0]
     [_ (write-json (hasheq 'schema_version 1 'operation "request" 'status "invalid_request"

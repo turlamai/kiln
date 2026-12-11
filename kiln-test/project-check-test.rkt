@@ -1,0 +1,31 @@
+#lang racket/base
+(module+ test
+  (require rackunit racket/file json "../kiln-tools/project.rkt"
+           "../kiln-tools/project-check.rkt" "../kiln-tools/kiln-cli.rkt")
+  (define root (make-temporary-file "kiln-project-check-~a" 'directory))
+  (dynamic-wind void
+    (lambda ()
+      (define dest (build-path root "hello"))
+      (check-equal? (hash-ref (new-project dest) 'status) "ok")
+      (define manifest-path (build-path dest "kiln.json"))
+      (define manifest (call-with-input-file manifest-path read-json))
+      (define (save! value)
+        (call-with-output-file manifest-path
+          (lambda (out) (write-json value out)) #:exists 'truncate))
+      (check-equal? (hash-ref (check-project dest) 'status) "ok")
+      (save! (hash-set manifest 'integer_width 16))
+      (check-equal? (hash-ref (check-project dest) 'width) 16)
+      (for ([bad (in-list (list (hash-set manifest 'source "../outside.rkt")
+                                (hash-set manifest 'schema_version 2)
+                                (hash-set manifest 'integer_width 1)
+                                (hash-set manifest 'target "cortex-m4")
+                                (hash-set manifest 'extra #t)))])
+        (save! bad)
+        (check-equal? (hash-ref (check-project dest) 'status) "rejected"))
+      (save! manifest)
+      (define out (open-output-string))
+      (check-equal? (parameterize ([current-output-port out])
+                      (run-kiln-cli (vector "check-project" (path->string dest)))) 0)
+      (check-equal? (hash-ref (string->jsexpr (get-output-string out)) 'operation) "check-project")
+      (check-equal? (hash-ref (check-project root) 'status) "failed"))
+    (lambda () (delete-directory/files root))))

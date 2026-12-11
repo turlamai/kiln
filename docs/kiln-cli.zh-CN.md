@@ -9,3 +9,5 @@
 在仓库根目录执行 `raco pkg install --auto --name kiln --link .`。将 Racket 启动器目录加入 PATH 后，执行 `kiln capabilities --json`、`kiln doctor --json` 或 `kiln check main.rkt`。原有仓库内调用方式仍可使用，不代表已经正式发布。
 
 运行 `kiln new hello` 创建实验工程，然后运行 `kiln check hello/main.rkt`。目标目录必须不存在且父目录必须存在。生成 main.rkt 和信息性 kiln.json，目标平台尚未配置。不覆盖已有文件；若创建后写入失败，保留部分产物以供检查。尚未接入 build 或板卡选择。
+
+`kiln check-project hello` 读取 v1 工程配置进行源码检查。仅接受固定 main.rkt 路径与 unconfigured 目标，entry 和 integer_width 实际参与编译；拒绝未知字段、版本和目标。工程配置不再只是信息文件。工程及其文件、链接必须可信，本功能并非文件系统沙箱。尚不生成原生固件。
