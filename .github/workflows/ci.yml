@@ -44,6 +44,8 @@ jobs:
           racket kiln-tools/cortex-m4-disassembly.rkt clang-20 ld.lld-20 llvm-objdump-20
       - name: Install documentation package
         run: raco pkg install --auto --name kiln --link "$PWD"
+      - name: Smoke test installed CLI
+        run: racket kiln-tools/check-installed-cli.rkt
       - name: Check package dependency declarations
         run: raco setup --check-pkg-deps --pkgs kiln
       - name: Build documentation
