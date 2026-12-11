@@ -13,3 +13,5 @@
 `kiln check-project hello` 读取 v1 工程配置进行源码检查。仅接受固定 main.rkt 路径与 unconfigured 目标，entry 和 integer_width 实际参与编译；拒绝未知字段、版本和目标。工程配置不再只是信息文件。工程及其文件、链接必须可信，本功能并非文件系统沙箱。尚不生成原生固件。
 
 如果安装后 PATH 中找不到 kiln，可通过 `racket -l setup/dirs -e '(list (find-user-console-bin-dir) (find-console-bin-dir))'` 查看 Racket 用户级与系统级命令目录，将对应目录加入 PATH。CI 直接检查这些目录中的已安装启动器。
+
+实验性原生编译：`kiln build hello --target synthetic-cortex-m4 --output firmware.elf`。要求 PATH 中 opt-20、clang-20、ld.lld-20，32 位整数，O0，合成目标布局。禁止覆盖输出，仅可信源码。报告 Flash/静态 RAM 和 512 字节预留栈，非实际栈用量。不代表真实板卡或执行验收，CI 待验证。
