@@ -1,0 +1,15 @@
+# 实验性统一 CLI
+
+[English](kiln-cli.md)
+
+在仓库根目录运行 `racket kiln-tools/kiln-cli.rkt --help` 查看帮助，`racket kiln-tools/kiln-cli.rkt capabilities --json` 查询能力，`racket kiln-tools/kiln-cli.rkt check main.rkt` 检查可信源码，或 `racket kiln-tools/kiln-cli.rkt elf-resources firmware.elf flash 0x08000000 16384 ram 0x20000000 3584` 分析 ELF。地址与容量为实验示例。统一入口复用已有接口，保留报告与退出码；除帮助外输出单个 JSON 对象。可信源码展开可能执行宿主代码，不是沙箱；不刷写硬件、不执行固件、不生成产物。软件包现已声明名为 kiln 的 Racket 启动器，安装验收尚待 CI。
+
+运行 `racket kiln-tools/kiln-cli.rkt doctor --json` 检查 PATH 中 LLVM 20 实验工具和可选 QEMU。退出码 0 表示成功生成报告，不代表环境就绪。查看 native_tools_present 及各工具 available 字段；版本与目标兼容性尚未验证。报告包含本地路径。
+
+在仓库根目录执行 `raco pkg install --auto --name kiln --link .`。将 Racket 启动器目录加入 PATH 后，执行 `kiln capabilities --json`、`kiln doctor --json` 或 `kiln check main.rkt`。原有仓库内调用方式仍可使用，不代表已经正式发布。
+
+运行 `kiln new hello` 创建实验工程，然后运行 `kiln check hello/main.rkt`。目标目录必须不存在且父目录必须存在。生成 main.rkt 和信息性 kiln.json，目标平台尚未配置。不覆盖已有文件；若创建后写入失败，保留部分产物以供检查。尚未接入 build 或板卡选择。
+
+`kiln check-project hello` 读取 v1 工程配置进行源码检查。仅接受固定 main.rkt 路径与 unconfigured 目标，entry 和 integer_width 实际参与编译；拒绝未知字段、版本和目标。工程配置不再只是信息文件。工程及其文件、链接必须可信，本功能并非文件系统沙箱。尚不生成原生固件。
+
+如果安装后 PATH 中找不到 kiln，可通过 `racket -l setup/dirs -e '(list (find-user-console-bin-dir) (find-console-bin-dir))'` 查看 Racket 用户级与系统级命令目录，将对应目录加入 PATH。CI 直接检查这些目录中的已安装启动器。
