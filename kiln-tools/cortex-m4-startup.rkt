@@ -1,5 +1,6 @@
 #lang racket/base
-(require racket/file racket/system racket/runtime-path "source-driver.rkt")
+(require racket/file racket/system racket/runtime-path "source-driver.rkt"
+         "../kiln-analysis/elf-resources.rkt")
 (define-runtime-path startup "../kiln-runtime/experiment/cortex-m4/startup.S")
 (define-runtime-path script "../kiln-runtime/experiment/cortex-m4/link.ld")
 (module+ main
@@ -43,7 +44,34 @@
                                      #rx"Name: kiln_result" #rx"Name: kiln_done"
                                      #rx"Name: __stack_top" #rx"00100020"))])
           (need pattern evidence))
-        (displayln evidence))
+        (displayln evidence)
+        ;; Count actual linked load segments, excluding the reserved stack from
+        ;; the usable static RAM region. Do not claim actual stack consumption.
+        (define segments (parse-arm-elf-loads (file->bytes elf)))
+        (define flash (memory-region 'flash #x08000000 16384))
+        (define ram (memory-region 'static-ram #x20000000 (- 4096 512)))
+        (define usage (account-load-regions segments (list flash ram)))
+        (define flash-usage (car usage))
+        (define ram-usage (cadr usage))
+        (unless (and (>= (region-usage-load-bytes flash-usage) 68)
+                     (>= (region-usage-run-bytes ram-usage) 12)
+                     (zero? (region-usage-load-bytes ram-usage))
+                     (<= (region-usage-high-water-bytes ram-usage) 3584)
+                     (for/or ([s (in-list segments)])
+                       (and (= (load-segment-vaddr s) #x20000000)
+                            (>= (load-segment-filesz s) 4)
+                            (<= #x08000000 (load-segment-paddr s) #x08003fff)))
+                     (for/or ([s (in-list segments)])
+                       (> (load-segment-memsz s) (load-segment-filesz s))))
+          (error 'startup "unexpected real ELF resource layout: ~a" usage))
+        ;; Same actual ELF must be rejected against an undersized flash region.
+        (define rejected?
+          (with-handlers ([exn:fail:contract? (lambda (_) #t)])
+            (account-load-regions segments
+                                  (list (memory-region 'flash #x08000000 1) ram))
+            #f))
+        (unless rejected? (error 'startup "undersized flash budget accepted"))
+        (displayln (list 'resource-usage level usage 'reserved-stack-bytes 512)))
       ;; Force a region overflow; the link must reject it.
       (define oversized (write! "oversized.S" ".section .bss.oversized,\"aw\",%nobits\n.space 4096\n"))
       (define extra (build-path dir "oversized.o"))

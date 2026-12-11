@@ -1,0 +1,17 @@
+#lang racket/base
+(module+ test
+  (require rackunit json "../kiln-tools/doctor.rkt" "../kiln-tools/kiln-cli.rkt")
+  (define none (doctor-report #:resolve (lambda (_) #f)))
+  (check-false (hash-ref none 'native_tools_present))
+  (check-equal? (hash-ref none 'qualification) "not_verified")
+  (check-equal? (length (hash-ref none 'tools)) 6)
+  (for ([t (in-list (hash-ref none 'tools))])
+    (check-false (hash-ref t 'available))
+    (check-equal? (hash-ref t 'path) 'null)
+    (check-false (hash-ref t 'version_verified)))
+  (define present (doctor-report #:resolve (lambda (name) (and (not (equal? name "qemu-system-arm")) name))))
+  (check-true (hash-ref present 'native_tools_present))
+  (check-false (hash-ref (list-ref (hash-ref present 'tools) 5) 'available))
+  (define out (open-output-string))
+  (check-equal? (parameterize ([current-output-port out]) (run-kiln-cli #("doctor" "--json"))) 0)
+  (check-equal? (hash-ref (string->jsexpr (get-output-string out)) 'operation) "doctor"))
