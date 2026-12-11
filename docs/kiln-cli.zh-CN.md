@@ -11,3 +11,5 @@
 运行 `kiln new hello` 创建实验工程，然后运行 `kiln check hello/main.rkt`。目标目录必须不存在且父目录必须存在。生成 main.rkt 和信息性 kiln.json，目标平台尚未配置。不覆盖已有文件；若创建后写入失败，保留部分产物以供检查。尚未接入 build 或板卡选择。
 
 `kiln check-project hello` 读取 v1 工程配置进行源码检查。仅接受固定 main.rkt 路径与 unconfigured 目标，entry 和 integer_width 实际参与编译；拒绝未知字段、版本和目标。工程配置不再只是信息文件。工程及其文件、链接必须可信，本功能并非文件系统沙箱。尚不生成原生固件。
+
+如果安装后 PATH 中找不到 kiln，可通过 `racket -l setup/dirs -e '(list (find-user-console-bin-dir) (find-console-bin-dir))'` 查看 Racket 用户级与系统级命令目录，将对应目录加入 PATH。CI 直接检查这些目录中的已安装启动器。
