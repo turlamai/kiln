@@ -3,7 +3,7 @@
 (provide (struct-out function-extent) parse-thumb-objdump parse-thumb-objdump/evidence)
 (struct decoded-listing (functions bytes-by-symbol) #:transparent)
 (provide (struct-out decoded-listing))
-;; LLVM objdump -d --show-raw-insn --print-imm-hex, restricted textual format.
+;; LLVM objdump -d --print-imm-hex, restricted textual format.
 ;; Extents must come from an independent ELF symbol inventory.
 (struct function-extent (symbol start size) #:transparent)
 (define (bad msg v) (raise-arguments-error 'parse-thumb-objdump msg "value" v))
@@ -42,7 +42,7 @@
   (for ([raw (in-list (string-split listing "\n" #:trim? #f))])
     (define line (string-trim raw))
     (cond
-      [(or (equal? line "") (regexp-match? #px"^.*: +file format elf32-littlearm$" line)
+      [(or (equal? line "") (regexp-match? #px"^.+:[[:blank:]]+file format elf32-littlearm$" line)
            (regexp-match? #px"^Disassembly of section [^:]+:$" line))
        (set! current #f)]
       [(regexp-match #px"^([0-9a-fA-F]+) <([^>]+)>:$" line)

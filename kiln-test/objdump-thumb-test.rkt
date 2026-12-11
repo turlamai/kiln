@@ -15,6 +15,23 @@
   (check-equal? (extract-restricted-thumb-calls (parse-thumb-objdump listing extents))
                 (list (native-function-calls "entry" (list (native-call "leaf" 'direct)))
                       (native-function-calls "leaf" '())))
+  ;; Exact LLVM 20.1.8 header and instruction spacing observed in CI.
+  (define real-leaf
+    (string-append "\n/var/tmp/kiln-disassembly/good.elf:\tfile format elf32-littlearm\n\n"
+                   "Disassembly of section .text:\n\n"
+                   "08000000 <kiln_entry>:\n"
+                   " 8000000: 202a         \tmovs\tr0, #0x2a\n"
+                   " 8000002: 4770         \tbx\tlr\n"))
+  (define real-extents (list (function-extent "kiln_entry" #x08000000 4)))
+  (define real-decoded (parse-thumb-objdump/evidence real-leaf real-extents))
+  (check-equal? (hash-ref (decoded-listing-bytes-by-symbol real-decoded) "kiln_entry")
+                (bytes #x2a #x20 #x70 #x47))
+  (check-equal? (extract-restricted-thumb-calls (decoded-listing-functions real-decoded))
+                (list (native-function-calls "kiln_entry" '())))
+  (check-exn exn:fail:contract?
+             (lambda () (parse-thumb-objdump
+                         (string-replace real-leaf "elf32-littlearm" "elf64-x86-64")
+                         real-extents)))
   (for ([pair (in-list '(("0x1010 <leaf>" "0x1012 <leaf+0x2>")
                          ("1004: 4770" "1006: 4770")
                          ("bx lr" "bx r0")
