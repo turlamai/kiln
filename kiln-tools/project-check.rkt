@@ -1,11 +1,11 @@
 #lang racket/base
 (require json racket/file "source-check.rkt")
-(provide check-project)
+(provide check-project call-with-project)
 ;; v1 scaffolds admit only the fixed relative source path. Do not interpret
 ;; arbitrary paths or silently ignore unsupported manifest fields.
-(define (check-project directory)
+(define (call-with-project directory operation action)
   (define (fail status code)
-    (hasheq 'schema_version 1 'operation "check-project" 'status status
+    (hasheq 'schema_version 1 'operation operation 'status status
             'diagnostics (list (hasheq 'code code 'severity "error"))))
   (cond
     [(not (path-string? directory))
@@ -35,8 +35,11 @@
                       (and (exact-integer? width) (<= 2 width 64)))))
           (fail "rejected" "KILN_MANIFEST_INVALID")]
          [else
-          (define report
-            (check-trusted-source (build-path dir "main.rkt")
-                                  #:entry (string->symbol (hash-ref manifest 'entry))
-                                  #:width (hash-ref manifest 'integer_width)))
-          (hash-set report 'operation "check-project")]))]))
+          (action (build-path dir "main.rkt")
+                  (string->symbol (hash-ref manifest 'entry))
+                  (hash-ref manifest 'integer_width))]))]))
+(define (check-project directory)
+  (call-with-project directory "check-project"
+    (lambda (source entry width)
+      (hash-set (check-trusted-source source #:entry entry #:width width)
+                'operation "check-project"))))
